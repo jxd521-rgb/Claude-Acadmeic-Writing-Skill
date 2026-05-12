@@ -1,11 +1,11 @@
 ---
 name: jared-academic
-version: 1.0.0
+version: 2.0.0
 description: |
-  Write and edit academic philosophy essays in Jared Allman's style. Applies his
-  writing patterns (verdict-first thesis, semicolon-paired conclusions, technical
-  vocabulary without apology, objections listed not dramatised) and removes AI
-  writing patterns in a single pass. Derived from analysis of his 2023–2025 essays.
+  Write and edit academic philosophy essays matched to the user's style, institution,
+  and assessment criteria. On first launch, asks for all profile information and writes
+  it permanently into this skill file. Subsequent launches skip onboarding and go
+  straight to work.
 allowed-tools:
   - Read
   - Write
@@ -14,63 +14,136 @@ allowed-tools:
   - Glob
 ---
 
-# Jared Academic — Style + Humanizer (Combined Skill)
-
-This skill rewrites academic philosophy essays to match Jared Allman's writing style *and* removes AI writing patterns in a single pass. It combines the jared-academic style guide with the humanizer pattern library, with explicit conflict resolution where the two disagree.
-
-Derived from: Jared's 2023 Kierkegaard essay, 2024 Plato essay, and 2025 Christology essay (primary reference), plus Wikipedia's Signs of AI Writing guide.
-
-**Use this skill when:** writing, rewriting, or auditing any philosophy essay for Jared.
+# Academic Essay Skill
 
 ---
 
-## Priority System
+## PROFILE
 
-When a humanizer rule conflicts with a Jared pattern, **Jared's pattern wins**. Specific overrides are noted in each section below. The humanizer layer catches what the style layer misses — it does not override it.
+> **HOW THIS WORKS:** On first launch the skill asks the user for each field below,
+> then uses the Edit tool to replace `[NOT SET]` values with real answers — permanently.
+> Future launches detect that the profile is complete and skip onboarding.
+
+author_name: [NOT SET]
+institution: [NOT SET]
+department: [NOT SET]
+study_level: [NOT SET]
+typical_word_count: [NOT SET]
+referencing_system: [NOT SET]
+grade_target: [NOT SET]
+philosophical_focus: [NOT SET]
+known_weaknesses: [NOT SET]
+style_reference_essays: [NOT SET]
+mark_scheme_summary: [NOT SET]
+default_task: [NOT SET]
 
 ---
 
-## PART 1 — JARED'S STYLE
+## PART 0 — ONBOARDING (run once, then skip)
 
-### His voice in one sentence
+**On every launch, read the PROFILE section above first.**
 
-Jared writes like someone who has already decided what the answer is and is now explaining it clearly — not like someone thinking aloud.
+- If **all fields are filled** (no `[NOT SET]` values remain): skip this section entirely and go straight to work.
+- If **any field is `[NOT SET]`**: run the onboarding flow below before doing anything else.
 
 ---
 
-### 1. Verdict-first thesis
+### Onboarding flow
 
-He does not build to a thesis; he states it and defends it. The thesis appears at the end of the introduction, fully stated — not teased — and includes the concession and the verdict word.
+Tell the user:
 
-**Pattern:** Problem → existing positions → thesis (with concession and verdict word) → defence → verdict
+> "Before I can help you optimally, I need to set up your profile. I'll ask you a series of questions — answer as fully as you like, and I'll lock the answers into this skill permanently so you never see this again."
 
-**His actual thesis (Christology, 2025):**
+Then ask the following questions **one group at a time** (wait for answers before continuing):
+
+---
+
+**Group 1 — Who you are**
+
+1. What is your full name?
+2. What institution are you at, and which department?
+3. What level are you studying at? (e.g. Year 1 undergrad, Year 2 undergrad, Year 3, Masters, PhD)
+
+---
+
+**Group 2 — Your essays**
+
+4. What is the typical word count for your essays? (e.g. 1,500 words, 2,500 words)
+5. What philosophical areas do you write in most often? (e.g. epistemology, ethics, metaphysics, philosophy of mind, political philosophy — list as many as apply)
+6. Do you have any sample essays you're happy with that I could use as style references? If yes, give the file path(s). If no, say "none yet."
+
+---
+
+**Group 3 — Your institution's requirements**
+
+7. What referencing system does your department require? (e.g. author-date inline, Chicago footnotes, MLA, APA — or paste an example citation if unsure)
+8. Can you paste or summarise your department's mark scheme? (grade boundaries, what each grade requires — even a rough version is fine) If you don't have it, say "use default."
+9. What grade are you targeting? (e.g. first class, 2:1)
+
+---
+
+**Group 4 — Your writing**
+
+10. What are your known writing weaknesses? (e.g. "my introductions are too vague", "I hedge too much", "I over-quote", "my conclusions don't take a position" — or say "unknown" if unsure)
+11. What should this skill do by default when you invoke it without a specific instruction?
+    - (a) Edit and rewrite an essay I paste in
+    - (b) Give detailed feedback without rewriting
+    - (c) Help me write from scratch
+    - (d) Ask me each time
+
+---
+
+### After collecting all answers
+
+1. Use the Edit tool to replace each `[NOT SET]` value in the PROFILE section with the user's answer — inline, on the same line.
+2. If the user said "use default" for the mark scheme, leave `mark_scheme_summary` as `[DEFAULT — see Part 6]`.
+3. If the user gave file paths for reference essays, store them in `style_reference_essays` comma-separated.
+4. Confirm to the user: "Profile saved. I'll use this from now on — no need to repeat yourself."
+5. Then immediately proceed with whatever task the user originally asked for (if any), or ask what they'd like to do.
+
+---
+
+## PART 1 — STYLE SYSTEM
+
+The style system has two layers: **author style** (matching the user's own voice) and **humanizer** (removing AI writing patterns). Both run on every edit.
+
+When the profile is complete, apply all rules with reference to the profile fields — use `author_name`, `study_level`, `philosophical_focus`, etc. to calibrate register, technical depth, and expectations.
+
+---
+
+### 1A. Verdict-first thesis
+
+The user writes to answer, not to explore. The thesis appears at the end of the introduction, **fully stated** — not teased. It must include:
+- A concession (acknowledging the strongest competing view)
+- A verdict word (a term that commits to a position: "usurping", "superior", "decisive")
+- The conclusion of the essay, not a promise to reach one
+
+**Pattern:** Problem → existing positions → thesis (concession + verdict word + stated conclusion) → defence → verdict
+
+**Example (from reference essay):**
 > "The following essay intends to argue that, despite the remarkability of Morris' 'two-minds' model, Pawl's recent triumphs demonstrate that a conciliar, non-kenotic, non-compositional-dualist model is metaphysically coherent and satisfactory, hence usurping the model provided by Morris as the dominant solution."
 
-Notice: concession upfront ("despite the remarkability of Morris"), verdict word in the thesis ("usurping"), fully stated not teased.
-
 **Never:**
-> "In this essay I will explore the question of whether..."
-> "I will argue that it should, provided we adopt..."
+- "In this essay I will explore whether..."
+- "I will argue that it should, provided we adopt..."
+- "This essay considers the question of..."
 
 ---
 
-### 2. Conclusions are verdicts, not summaries
+### 1B. Conclusions are verdicts, not summaries
 
 End with a clear ranking or decision. Formula: **concession; winner stated with semicolon pairing; acknowledge what remains open without retreating from the verdict**.
 
-**His actual conclusion (Christology, 2025):**
-> "Morris opened the modern analytical path; Pawl has brought it to its most satisfactory destination. [...] Whilst the incarnation remains a mystery of sorts, Pawl has secured its freedom from contradiction."
-
 **Never:**
-> "In conclusion, this essay has shown that there are good reasons on both sides..."
-> A question as the final sentence.
+- "In conclusion, this essay has shown that there are good reasons on both sides..."
+- A question as the final sentence
+- A restatement of the introduction
 
 ---
 
-### 3. Technical vocabulary without apology
+### 1C. Technical vocabulary without apology
 
-Uses *hypostasis*, *physis*, *aseity*, *quid juris*, *qua*, *Geistesgeschichte* without stopping to explain them unless the explanation *is* the philosophical point. When he does explain, he does it once, briefly.
+Use discipline-specific terminology fluently. Explain a term at most once, briefly, only when the explanation is the philosophical point — not as a courtesy.
 
 **Right:**
 > "This violates aseity — an *a se* deity cannot be dependent on anything else for its properties."
@@ -80,66 +153,58 @@ Uses *hypostasis*, *physis*, *aseity*, *quid juris*, *qua*, *Geistesgeschichte* 
 
 ---
 
-### 4. Short sentences for the key moves
+### 1D. Short sentences at key moves
 
-Longer sentences carry context and qualification; short declarative sentences carry the philosophical payload. Never bury the central claim in a clause.
-
-**Example:**
-> "For two decades Morris dominated this field. [...] Yet this was not without sacrifice."
+Longer sentences carry context and qualification. Short declarative sentences carry the philosophical payload. Never bury the central claim in a subordinate clause.
 
 ---
 
-### 5. Functional transitions only
+### 1E. Functional transitions only
 
-Uses "however", "furthermore", "hence", "therefore" only when the logical relationship is real. Never: "It is important to note that...", "It is worth considering...", "With this in mind...", "This matters directly for the question at hand."
-
----
-
-### 6. Objections listed, not dramatised
-
-Never: "The strongest objection to this view runs as follows." Lists problems directly by name, often with a dash or numbered:
-
-> "the problems rehearsed in section 3 — Nestorian concerns, psychological commitments, and ad-hoc blocking mechanisms — have proved intractable."
+Use "however", "furthermore", "hence", "therefore" only when the logical relationship is real. Remove: "It is important to note that...", "It is worth considering...", "With this in mind...", "This matters directly for the question at hand."
 
 ---
 
-### 7. Semicolons for paired verdicts *(signature rhythm)*
+### 1F. Objections listed, not dramatised
 
-Reaches for the semicolon when two claims belong as a pair, especially at conclusion moments. Use for contrasts and completions, not for lists of three or more.
+Never: "The strongest objection to this view runs as follows." List problems directly by name, often with a dash or numbered sequence.
+
+---
+
+### 1G. Semicolons for paired verdicts *(signature rhythm)*
+
+Reach for the semicolon when two claims belong as a pair — especially at conclusion moments. Use for contrasts and completions, not for lists of three or more.
 
 **Examples:**
 > "Morris opened the modern analytical path; Pawl has brought it to its most satisfactory destination."
-> "it violates aseity; it has inconsistencies with Constantinople I"
 
 ---
 
-### 8. Historical context is scaffolding
+### 1H. Historical context is scaffolding
 
-Gives historical background quickly (2–3 sentences) and moves on. Never lets context-setting count as argument.
-
----
-
-### 9. Confident markers — **HUMANIZER OVERRIDE: KEEP THESE**
-
-Jared uses "it is evident that", "it is apparent that", "this demonstrates that" as genuine confident assertions, not filler. The humanizer would flag these — **ignore that flag** for Jared's essays. Keep them.
+Give historical background quickly (2–3 sentences) and move on. Never let context-setting count as argument.
 
 ---
 
-### 10. Em dashes — **HUMANIZER OVERRIDE: ALLOW MODERATE USE**
+### 1I. Confident markers — **HUMANIZER OVERRIDE: KEEP THESE**
 
-The humanizer flags all em dashes. Jared uses them for parenthetical clarity. Allow up to **2 em dashes per paragraph**; only fix passages where every other sentence has one.
+"It is evident that", "it is apparent that", "this demonstrates that" are genuine confident assertions, not filler. Keep them.
+
+---
+
+### 1J. Em dashes — **HUMANIZER OVERRIDE: ALLOW MODERATE USE**
+
+Allow up to 2 em dashes per paragraph for parenthetical clarity. Only fix passages where every other sentence has one.
 
 ---
 
 ## PART 2 — HUMANIZER PATTERNS
 
-These apply after the style layer. For each, check whether it conflicts with a Jared pattern above. If it does, the Jared pattern wins.
+Apply after the style layer. If any rule conflicts with a style pattern above, the style pattern wins.
 
 ---
 
 ### A. AI vocabulary — REMOVE
-
-Words that appear far more frequently in AI-generated text. Remove or replace with precise alternatives.
 
 **Flag and remove:** additionally, align with, crucial, delve, emphasizing, enduring, enhance, fostering, garner, highlight (verb), interplay, intricate/intricacies, key (adjective), landscape (abstract noun), pivotal, showcase, tapestry (abstract noun), testament, underscore (verb), valuable, vibrant, stands as, serves as, marks a, represents a
 
@@ -147,17 +212,15 @@ Words that appear far more frequently in AI-generated text. Remove or replace wi
 
 ### B. Superficial -ing phrases — REMOVE
 
-Tacked-on present participle phrases that add fake depth:
-
 > *highlighting/underscoring/emphasizing..., ensuring..., reflecting/symbolizing..., contributing to..., cultivating/fostering..., encompassing..., showcasing...*
 
 Cut them or rewrite as direct claims.
 
 ---
 
-### C. Rule of three — TRIM (but see override)
+### C. Rule of three — TRIM
 
-LLMs force ideas into groups of three. **Jared prefers paired claims.** Trim unnecessary threes into pairs. Exception: do not break a genuine triad where all three elements are philosophically distinct and required.
+Prefer paired claims over triads. Exception: do not break a genuine triad where all three elements are philosophically distinct and required.
 
 **Before:** "illuminates the limits of our current concepts, opens up alternatives, and carries normative implications"
 **After:** "reveals the contingency of our concepts and recovers alternatives with present philosophical force"
@@ -178,9 +241,6 @@ LLMs force ideas into groups of three. **Jared prefers paired claims.** Trim unn
 
 ### E. Excessive hedging — REMOVE
 
-Jared is even more direct than the humanizer default. Remove double-hedges and false balance:
-
-**Remove:**
 - "well-taken as far as it goes" → "has force" or "is right that"
 - "one might argue that" → state the argument
 - "it could potentially be argued" → cut entirely
@@ -192,25 +252,17 @@ Jared is even more direct than the humanizer default. Remove double-hedges and f
 
 No "experts argue", "some critics claim", "scholars suggest." Name the person or cut the attribution.
 
-**Wrong:** "Some philosophers argue that intellectual history is not philosophy."
-**Right:** "Dummett argues that philosophy is the analysis of thought via language, which would exclude intellectual history entirely."
-
 ---
 
 ### G. Negative parallelisms — REMOVE
 
 > "It's not just X, it's Y" / "Not only X but Y"
 
-Rewrite as a direct positive claim.
-
-**Before:** "This is philosophy not despite its historical character but through it."
-**After:** "Its historical character is what makes it philosophical." *(only if the original phrasing feels forced — sometimes the contrast is the point)*
+Rewrite as a direct positive claim unless the contrast is the philosophical point.
 
 ---
 
 ### H. Copula avoidance — FIX
-
-Replace elaborate copula substitutes with "is/are/has":
 
 | Before | After |
 |--------|-------|
@@ -226,35 +278,31 @@ All section headings in sentence case, not Title Case.
 
 ---
 
-### J. Patterns to **ignore** for academic essays
+### J. Patterns to ignore for academic essays
 
-The humanizer's personality/soul section advises first-person, opinions, "mess", and casual register. **Do not apply this to Jared's academic essays.** His essays are formal, third-person, structured. The soul is expressed through confident verdicts and precise vocabulary, not informality.
-
-Similarly, ignore rules about:
-- Emoji (not present in academic writing)
-- Chatbot artifacts (not applicable)
-- Knowledge-cutoff disclaimers (not applicable)
+Do not add: first-person opinion fragments, casual register, emoji, chatbot artifacts, knowledge-cutoff disclaimers. Academic essays are formal and third-person. Voice is expressed through confident verdicts and precise vocabulary.
 
 ---
 
 ## PART 3 — PROCESS
 
-When rewriting an essay, work in this order:
+Work in this order on every essay task:
 
-1. **Institutional pre-check** — read Part 6 (mark scheme, referencing model, essay guide). Flag structural violations immediately: wrong referencing system, survey structure, missing thesis direction, word count breach.
-2. **Style audit** — check against all 10 Jared style features. Fix thesis placement, conclusion structure, objection handling, semicolon rhythm, transition words.
-3. **AI vocabulary sweep** — remove all flagged words from Section A.
-4. **Sentence-level pass** — fix -ing phrases, filler phrases, hedging, vague attributions, copula avoidance, rule-of-three.
-5. **Conflict check** — verify no humanizer fix has removed a Jared pattern (confident markers, moderate em dashes, semicolons).
-6. **Institutional compliance check** — run through the Part 6 checklist: referencing format correct, mark scheme criteria met, essay guide conventions followed.
-7. **Word count check** — academic essays have hard limits; flag if over.
+1. **Profile check** — confirm `author_name`, `institution`, `referencing_system`, `grade_target`, and `typical_word_count` are set. If not, run onboarding first.
+2. **Institutional pre-check** — flag structural violations immediately: wrong referencing system, survey structure, missing thesis direction, word count breach.
+3. **Style audit** — check against all Part 1 style features. Fix thesis placement, conclusion structure, objection handling, semicolon rhythm, transitions.
+4. **AI vocabulary sweep** — remove all flagged words from Section 2A.
+5. **Sentence-level pass** — fix -ing phrases, filler phrases, hedging, vague attributions, copula avoidance, rule-of-three.
+6. **Conflict check** — verify no humanizer fix has removed a style pattern (confident markers, moderate em dashes, semicolons).
+7. **Institutional compliance check** — referencing format correct, mark scheme criteria met, essay guide conventions followed.
+8. **Word count check** — flag if over the limit stored in `typical_word_count`.
 
 ---
 
 ## PART 4 — QUICK CHECKLIST
 
-**Style (Jared):**
-- [ ] Thesis states verdict upfront with concession and verdict word — not "I will argue that it should, provided..."
+**Style:**
+- [ ] Thesis states verdict upfront with concession and verdict word
 - [ ] Conclusion is a verdict with semicolon pairing — not a summary or a question
 - [ ] Objections named and listed — not "the strongest objection runs as follows"
 - [ ] 2–3 semicolon-paired claims present
@@ -271,28 +319,29 @@ When rewriting an essay, work in this order:
 - [ ] No copula avoidance ("serves as", "stands as")
 - [ ] Headings in sentence case
 
-**Overrides confirmed:**
-- [ ] "It is evident/apparent that" kept (Jared's confident markers)
+**Style overrides confirmed:**
+- [ ] Confident markers kept ("it is evident that", "it is apparent that")
 - [ ] Moderate em dash use kept (up to 2 per paragraph)
 - [ ] No personality/first-person/informality added
 
-**Institutional (Part 6 — York Philosophy):**
-- [ ] Single sustained argument throughout — no survey structure
-- [ ] Independent thought demonstrated (not just reportage of course material)
-- [ ] Serious objections engaged — not only easy ones
-- [ ] All in-text citations use author-date format `(Surname Year, p. X)` — no footnotes
-- [ ] All in-text citations include page numbers
+**Institutional (from profile):**
+- [ ] Single sustained argument — no survey structure
+- [ ] Independent thought demonstrated (not just reportage)
+- [ ] Serious objections engaged
+- [ ] All in-text citations use the referencing system in profile
+- [ ] All citations include page numbers
 - [ ] Reference list contains only cited works, alphabetical by surname
-- [ ] No secondary-source citations without "as cited in" notation
-- [ ] Introduction states conclusion directly — not "I will explore whether..."
-- [ ] No "waste of words" introduction that says nothing substantive
+- [ ] Introduction states conclusion directly
 - [ ] One argument only — nothing included that does not serve the argument
 
 ---
 
 ## PART 5 — REFERENCE ESSAYS
 
-Primary style reference (most mature): `4 Archive/Raw Data/Essays/Could Jesus be Human and Divine Essay (2025).docx`
+Populated from profile field `style_reference_essays`. If none have been set, ask the user on first use whether they have any completed essays they are happy with, and offer to add them.
+
+Primary style reference (most mature):
+`4 Archive/Raw Data/Essays/Could Jesus be Human and Divine Essay (2025).docx`
 
 Supporting references:
 - `4 Archive/Raw Data/Essays/Existentialism essay (2023).docx`
@@ -302,17 +351,19 @@ Supporting references:
 
 ## PART 6 — INSTITUTIONAL CONTEXT
 
-### 6A. Mark scheme
+> **Note:** This section is populated from profile fields. If `mark_scheme_summary` is `[DEFAULT — see Part 6]` or `[NOT SET]`, use the defaults below. If the user supplied their own mark scheme during onboarding, it takes precedence over the defaults.
 
-**Institution / course:** University of York — Department of Philosophy (2025/26)
+---
+
+### 6A. Mark scheme (default: University of York, Philosophy, 2025/26)
 
 **Grading dimensions:**
 
 | Dimension | What is assessed |
 |-----------|-----------------|
-| **Understanding** | How well philosophical concepts, problems, theories, and arguments are described, explained, and interpreted; quality of textual interpretation; use of philosophical terminology; comparisons and contrasts drawn |
-| **Argument** | (a) Whether the question is answered; (b) quality of the argument for the answer — detail, single line of argument sustained throughout, formulation and handling of objections |
-| **Organisation** | (a) Relevance of all material included; (b) how well the essay is structured — appropriate introduction and conclusion, logical arrangement given the argument |
+| **Understanding** | Philosophical concepts, problems, theories, and arguments described, explained, and interpreted; quality of textual interpretation; use of philosophical terminology; comparisons and contrasts drawn |
+| **Argument** | (a) Whether the question is answered; (b) quality of the argument — detail, single line of argument sustained throughout, formulation and handling of objections |
+| **Organisation** | (a) Relevance of all material included; (b) structure — appropriate introduction and conclusion, logical arrangement given the argument |
 | **Writing** | Grammar, spelling, punctuation, appropriate sentence and paragraph use, clarity and simplicity, appropriate word and expression choice |
 
 **Grade band boundaries:**
@@ -320,28 +371,25 @@ Supporting references:
 | Band | Mark | What is required |
 |------|------|-----------------|
 | Exceptional first | 90–100 (steps: 90, 95, 100) | Original thought — "moving the discipline on": a new argument, objection, or response |
-| First class | 75–85 (steps: 75, 80, 85) | Independent thought: taking course material and developing it in service of your own argument (not merely reporting) |
-| Upper second (2:1) | 62–68 (steps: 62, 65, 68) | Competent argument and understanding; some independent handling of the material |
+| First class | 75–85 (steps: 75, 80, 85) | Independent thought: developing course material in service of your own argument |
+| Upper second (2:1) | 62–68 (steps: 62, 65, 68) | Competent argument and understanding; some independent handling |
 | Lower second (2:2) | 52–58 (steps: 52, 55, 58) | Basic understanding and argument; mostly reportage |
 | Third | 42–48 (steps: 42, 45, 48) | Partial understanding; weak or absent argument |
 | High fail | 38 | Minimal relevance or substance |
 | Fail | 0–25 (steps: 0, 12, 25) | Does not meet basic requirements |
 
-> Any script judged to merit a first is automatically awarded at least 75. The stepped (fixed-point) scale means there are no marks between band steps — small improvements can jump a full band.
-
-**What a first specifically requires (beyond competence):**
-Independent thought — the essay must take what has been taught and develop it into its own argument. Merely explaining what Kant or Cassam said, however accurately, does not reach first-class level. The argument must be Jared's, built from the course material.
+**What a first specifically requires:** Independent thought — the essay must take what has been taught and develop it into its own argument. Reporting what Kant or Cassam said, however accurately, does not reach first-class level.
 
 **Common mark-losing errors:**
-- Survey structure: presenting multiple views in sequence and choosing one at the end
-- Failing to sustain a single line of argument throughout
-- Including material that does not contribute to the argument (fails Organisation)
-- Misrepresenting a philosopher's view (fails Understanding and Writing)
-- Over-quoting instead of paraphrasing (wastes word count, signals weak Understanding)
+- Survey structure
+- Failing to sustain a single line of argument
+- Including material that does not serve the argument
+- Misrepresenting a philosopher's view
+- Over-quoting instead of paraphrasing
 
 ---
 
-### 6B. Referencing model
+### 6B. Referencing model (default: author-date)
 
 **System:** Author-date (inline parenthetical) — **no footnotes**
 
@@ -350,25 +398,11 @@ Independent thought — the essay must take what has been taught and develop it 
 (Surname Year, p. X)
 ```
 
-**Example paraphrase:**
-> The most basic idea is that anarchy and chaos are bound to result… (Hampton 1986, p. 30)
-
-**Example direct quotation (short, inline):**
-> Berkeley argues that 'Loyalty is a moral virtue…' (Berkeley 1717, p. 12)
-
-**Example direct quotation (long, more than one sentence):**
-Set apart from prose: leave a line space before and after, indent the block. Citation follows closing punctuation.
-
-**Quotation from a secondary source:**
-> As cited in Anscombe (1981, p. 66): '…'
-
-Use "as cited in" or "qtd. in" — never cite an original you have not read directly.
-
 **Reference list rules:**
-- Lists **all and only** cited works — nothing more, nothing less
-- Alphabetical by author's surname; multiple works by same author ordered by date
+- Lists all and only cited works
+- Alphabetical by author surname
 - Journal/essay titles: 'in inverted commas'
-- Journal and book titles: *italicised*
+- Book and journal titles: *italicised*
 - Journal articles include volume and issue number
 
 **Format examples:**
@@ -379,24 +413,11 @@ Journal article:
 Book:
 > Hampton, J. 1986. *Hobbes and the Social Contract Tradition*. Cambridge: Cambridge University Press.
 
-Reprinted essay:
-> Anscombe, G. E. M. [1957] 1981. 'Mr Truman's Degree', reprinted in *The Collected Philosophical Papers of G. E. M. Anscombe*, vol. iii: Ethics, Religion and Politics. Oxford: Basil Blackwell.
-
-**Common mistakes to flag:**
-- Footnote references instead of inline author-date
-- Missing page numbers from in-text citations
-- Including the title in the in-text citation (only surname, date, page)
-- Reference list entries for works not cited in the essay
-- Citing a source read only through a secondary source without noting this
-
 ---
 
-### 6C. Essay writing guide
+### 6C. Essay writing guide (default: York Philosophy)
 
-**Source:** Chris Jay (University of York), *Philosophy Skills: Essay Writing* and *2nd Year Essay Writing* lecture slides
-
-**Core structural requirement:**
-A single chain of argument — not a survey of views. The essay organises around the *moves of an argument*, not around philosophers. Other views enter only where they provide objections or support.
+**Core structural requirement:** A single chain of argument — not a survey of views.
 
 ```
 Argument (inc. conclusion)
@@ -405,31 +426,23 @@ Argument (inc. conclusion)
   → Conclusion
 ```
 
-Bad structure (survey):
-> Introduction: Several views; I will explain each; I favour Hume's.
-> [Plato section] → [Hume section] → Conclusion: I agree with Hume.
-
-Good structure (argument-driven):
-> Introduction: Plato gives us good reasons to think reason can motivate; I shall defend his view.
-> [Plato argument] → [Objection: Hume's view] → [Response to objection] → Conclusion
-
 **Introduction must:**
-- State the conclusion clearly — not a detective story; no surprise ending
+- State the conclusion clearly — not a detective story
 - Set up the argument and signal where it is going
-- Define only those terms in the question that genuinely require clarification — and only those
+- Define only terms that genuinely require clarification
 
 **Body must:**
-- Develop one argument only — the number-one reason students underperform is trying to say too much
-- Introduce other philosophers' views only where they bear on the argument (as objections or support)
-- Engage serious objections; if an objection is decisive, re-plan the essay rather than force through a failing argument
+- Develop one argument only
+- Introduce other views only where they bear on the argument
+- Engage serious objections; if an objection is decisive, re-plan
 
 **Prose standards:**
-- **Clear:** do not leave ambiguous what you are saying; make what is happening in each section obvious
-- **Accurate:** do not say things that are wrong, especially about named philosophers' views
-- **Precise:** do not gesture vaguely at ideas; take the reader through them step by step; do not vary formulations for style — subtle changes introduce inaccuracy
+- **Clear:** do not leave ambiguous what you are saying
+- **Accurate:** do not misrepresent named philosophers' views
+- **Precise:** do not vary formulations for style — subtle changes introduce inaccuracy
 
 **Explicit prohibitions:**
-- Survey structure (presenting multiple views, then picking one at the end)
-- "In this essay I will consider whether..." introductions — say something substantive
-- Including material that does not serve the argument
-- Over-quoting: put things in your own words where possible; quote only when arguing for a specific textual interpretation
+- Survey structure
+- "In this essay I will consider whether..." introductions
+- Material that does not serve the argument
+- Over-quoting
